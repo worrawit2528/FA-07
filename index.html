@@ -34,7 +34,7 @@ body{font-size:calc(16px*var(--fs))}
 button,select,input[type=number],input[type=text],#list button{font-size:calc(15px*var(--fs))}
 h1{font-size:calc(18px*var(--fs))}.name{font-size:calc(13px*var(--fs))}
 output,#song{font-size:calc(20px*var(--fs))!important}
-body.bold,body.bold button,body.bold input,body.bold select{font-weight:800}
+#list.bold button,#list.bold button *{font-weight:900}
 body{background:#121318}
 button,select,input[type=number],input[type=text]{background:linear-gradient(#3b3e45,#292c32);border:1px solid #14151a;box-shadow:inset 0 1px #ffffff1f,0 2px 4px #0007;border-radius:8px}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:linear-gradient(#34373d,#26292f);border:1px solid #454a53;border-radius:10px;padding:8px}
@@ -90,6 +90,13 @@ output{font-size:calc(14px*var(--fs))!important;line-height:1}
 .pan{height:18px}
 .fader{min-height:90px}
 }
+.s>.kbd{flex:none;height:64px;font-size:calc(20px*var(--fs));font-weight:800;padding:0 2px;border-radius:12px}
+@media (orientation:landscape){.s>.kbd{height:56px;padding:0 2px}}
+#list .tag{align-items:center}
+#list .tag i.trp{font-size:calc(13px*var(--fs));font-weight:800;background:#000a;color:#ffe45c;padding:2px 6px}
+#tv{font-size:28px;color:#ffe45c;min-width:44px;text-align:center}
+#list button.on{background:var(--c);color:#000;border-color:#fff;border-width:5px;outline:3px solid var(--c);box-shadow:0 0 24px 4px var(--c);position:relative;z-index:1}
+#list button.on .num{color:#000}
 </style></head><body>
 <section id="home" style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto">
 <header class="bar"><span id="st2"></span><div class="lcd"><h1>SET LIST</h1><div id="active">—</div></div><button id="gear" aria-label="Settings">⚙</button><button id="edit">แก้ไข</button></header>
@@ -242,7 +249,7 @@ function list(){
   const b=btn('',()=>{if(editing){sel=k;list()}else if(k===at){show(true)}else open(k)},editing?(sel===k?'sel':''):(k===at?'on':''));
   const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
   const tag=el('span','tag','');
-  tag.append(el('i','',`SET ${g.set}`),el('i','',`TRP ${signed(g.tr||0)}`));
+  tag.append(el('i','',`SET ${g.set}`),el('i','trp',`TRP ${signed(g.tr||0)}`));
   b.append(el('span','num',`${flat?(k>>4)+1+'-':''}${String(k%16+1).padStart(2,'0')}${g.fav?' ★':''}`),el('span','ttl',g.title),tag);
   b.style.setProperty('--c',g.color||COL[k%8]);
   return b;
@@ -306,8 +313,8 @@ const skip=d=>{for(let k=at+d;k>=0&&k<1024;k+=d)if(songs[k])return open(k)};
 $('ps').onclick=$('hp').onclick=()=>skip(-1);$('ns').onclick=$('hn').onclick=()=>skip(1);
 $('gear').onclick=()=>{$('prefs').hidden=!$('prefs').hidden};
 function apply(){
- document.documentElement.style.setProperty('--fs',cfg.fs);
- document.body.classList.toggle('bold',cfg.bold);
+ $('list').style.setProperty('--fs',cfg.fs);
+ $('list').classList.toggle('bold',cfg.bold);
  document.documentElement.lang=cfg.en?'en':'th';
  ['up','down','del','add','go','clear','ps','ns','save','sync','send','fav','close','bd','nocolor','hp','hn'].forEach(id=>{const e=$(id);e.dataset.th??=e.textContent;e.textContent=T(e.dataset.th)});
  ['title','find'].forEach(id=>{const e=$(id);e.dataset.th??=e.placeholder;e.placeholder=T(e.dataset.th)});
