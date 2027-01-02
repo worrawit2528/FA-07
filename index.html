@@ -98,10 +98,24 @@ output{font-size:calc(14px*var(--fs))!important;line-height:1}
 #list button.on{background:var(--c);color:#000;border-color:#fff;border-width:5px;outline:3px solid var(--c);box-shadow:0 0 24px 4px var(--c);position:relative;z-index:1}
 #list button.on .num{color:#000}
 textarea{background:#2a2e35;color:#eef0f2;border:1px solid #454b55;border-radius:8px;padding:6px 10px;font:inherit;font-size:15px;flex:1;min-width:120px;height:64px;resize:none}
-#list button{gap:2px;justify-content:flex-start;padding:6px 10px;height:calc((100dvh - 290px)/4);min-height:calc(112px*var(--fs))}
+#list button{gap:2px;justify-content:flex-start;padding:6px 10px;height:calc((100dvh - 290px)/4);min-height:112px}
 #list .top{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%}
 #list .num{font-size:calc(15px*var(--fs))}
 #list .ttl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:pre-line;overflow:hidden;overflow-wrap:anywhere;line-height:1.25;font-size:calc(16px*var(--fs))}
+#list button .num{font-size:19px}#list button .tag{font-size:12px}#list button .tag i.trp{font-size:13px}#list button .ttl{line-height:1.2;flex:none;margin:auto 0;align-self:stretch;text-align:center}
+/* พอดีจอ ไม่เลื่อน ไม่เด้ง */
+body{position:fixed;top:0;left:0;right:0;height:100%}
+#home{overflow:hidden!important}
+#home>*{flex:none}
+#home>#list{flex:1 1 0;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));overflow:hidden}
+#home>#list button{height:auto;min-height:0;aspect-ratio:auto}
+#home>#list.flat{grid-template-rows:none;grid-auto-rows:112px;overflow-y:auto;align-content:start}
+#home>.bar:last-child{flex-wrap:nowrap}
+#home>.bar:last-child button{flex:1 1 0;min-width:0;height:48px;white-space:nowrap;padding:0 4px}
+#page{white-space:nowrap;padding:0 4px}
+#home>.bar #pl,#home>.bar #pr{background:linear-gradient(#3d8bff,#1f5fd0);color:#fff;font-weight:700}
+#page{flex:1;text-align:center}
+#home>.bar:last-child button{flex:0 0 38%;height:54px;font-size:18px}
 </style></head><body>
 <section id="home" style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto">
 <header class="bar"><span id="st2"></span><div class="lcd"><h1>SET LIST</h1><div id="active">—</div></div><button id="gear" aria-label="Settings">⚙</button><button id="edit">แก้ไข</button></header>
@@ -113,7 +127,7 @@ textarea{background:#2a2e35;color:#eef0f2;border:1px solid #454b55;border-radius
 
 <div class="row" style="flex-wrap:wrap"><textarea id="title" rows="3" placeholder="ชื่อเพลง"></textarea><input id="songSet" type="number" min="1" max="512" placeholder="Studio Set" style="width:130px"><button id="add">เพิ่มเพลง</button><input id="find" type="text" placeholder="ค้นหาชื่อเพลง"><button id="go">ค้นหา</button><button id="clear">ล้าง</button></div>
 <div id="list"></div>
-<div class="bar" style="margin-top:auto;justify-content:space-between"><div style="display:flex;gap:8px;align-items:center"><button id="pl">◀</button><b id="page"></b><button id="pr">▶</button></div><span style="flex:1"></span><button id="hp">◀ เพลงก่อนหน้า</button><button id="hn">เพลงถัดไป ▶</button></div></section>
+<div class="bar" style="margin-top:auto;justify-content:space-between"><button id="pl">◀ หน้าก่อน</button><b id="page"></b><button id="pr">หน้าถัดไป ▶</button></div></section>
 <header class="play" hidden><button id="back">‹ Set List</button><button id="ps">◀ เพลง</button><b id="song" style="font-size:20px"></b><button id="ns">เพลง ▶</button><button id="save">บันทึกเสียงเพลงนี้</button></header>
 <header class="play" hidden><h1 id="set">FA-07</h1>
 <button id="prev">◀ Set</button><input id="setNo" type="number" min="1" max="512" value="1" style="width:80px"><button id="next">Set ▶</button>
@@ -138,7 +152,7 @@ let out,cur=0,favs=[];
 try{favs=JSON.parse(localStorage.fa07fav)||[]}catch(e){}
 const EN={'แก้ไข':'Edit','เสร็จ':'Done','◀ เลื่อน':'◀ Move','เลื่อน ▶':'Move ▶','ลบเพลงที่เลือก':'Delete song','กดอีกครั้งเพื่อลบ':'Tap again to delete',
 'ชื่อเพลง':'Song title','คัดลอก':'Copy','วาง':'Paste','กดอีกครั้งเพื่อวางทับ':'Tap again to overwrite','คัดลอกแล้ว ':'Copied: ','ยังไม่ได้คัดลอก':'Nothing copied yet','เลือกช่องที่จะวาง':'Select a box to paste into','บันทึกข้อความช่องนี้':'Save box text','เพิ่มเพลง':'Add song','ค้นหาชื่อเพลง':'Search songs','ค้นหา':'Search','ล้าง':'Clear','◀ เพลง':'◀ Song','เพลง ▶':'Song ▶','บันทึกเสียงเพลงนี้':'Save this song',
-'อ่านค่าจาก FA':'Read from FA','เปลี่ยนเสียง':'Change tone','เก็บเป็นเสียงโปรด':'Save favorite tone','ปิด':'Close','เสียงโปรด…':'Favorite tones…','ตัวหนา':'Bold','สีอัตโนมัติ':'Auto color','◀ เพลงก่อนหน้า':'◀ Prev song','เพลงถัดไป ▶':'Next song ▶',
+'อ่านค่าจาก FA':'Read from FA','เปลี่ยนเสียง':'Change tone','เก็บเป็นเสียงโปรด':'Save favorite tone','ปิด':'Close','เสียงโปรด…':'Favorite tones…','ตัวหนา':'Bold','สีอัตโนมัติ':'Auto color','◀ เพลงก่อนหน้า':'◀ Prev song','เพลงถัดไป ▶':'Next song ▶','◀ หน้าก่อน':'◀ Prev page','หน้าถัดไป ▶':'Next page ▶',
 'เล่นอยู่':'On','ปิดอยู่':'Off','เลือกเสียง Layer ':'Tone for Layer ','ชุดกลอง / อื่นๆ':'Drums / other','กำลังต่อ MIDI…':'Connecting MIDI…','บันทึกลงเครื่องไม่ได้':'Cannot save on this device',
 'หน้า':'Page','พบ':'Found','เพลง':'songs','เลือกเพลงก่อน':'Select a song first','ใส่ชื่อเพลง และ Studio Set 1–512':'Enter a title and Studio Set 1–512','หน้านี้เต็มแล้ว เลื่อนไปหน้าอื่น':'Page full, go to another page',
 'ยังอ่านค่าจาก FA ไม่ครบ':'Still reading from FA','บันทึกแล้ว':'Saved','ต่อกับ ':'Connected: ','ไม่พบ FA-07 ตรวจการเชื่อมต่อ':'FA-07 not found, check connection','ไม่ได้รับอนุญาตให้ใช้ MIDI':'MIDI permission denied','เบราว์เซอร์นี้ไม่รองรับ MIDI':'This browser has no MIDI support'};
@@ -249,6 +263,7 @@ $('list').addEventListener('click',e=>{if(swiped){e.stopPropagation();swiped=fal
 function list(){
  $('page').textContent=`${T('หน้า')} ${page+1} / 64`;
  const flat=query||onlyFav;
+ $('list').classList.toggle('flat',!!flat);
  const keys=flat?songs.map((g,k)=>g&&g.title.toLowerCase().includes(query)&&(!onlyFav||g.fav)?k:-1).filter(k=>k>=0):[...Array(16)].map((_,n)=>page*16+n);
  if(flat)$('page').textContent=`${onlyFav?'★ ':''}${T('พบ')} ${keys.length} ${T('เพลง')}`;
  $('list').replaceChildren(...keys.map(k=>{
@@ -265,7 +280,31 @@ function list(){
   return b;
  }));
  $('active').textContent=songs[at]?songs[at].title:'—';
+ fit();
 }
+// แสดงกี่บรรทัดตามที่กล่องรับได้ ไม่ให้บรรทัดโดนตัดครึ่ง
+function fit(){
+ for(const t of $('list').querySelectorAll('.ttl')){
+  const b=t.parentElement;if(!b.clientHeight)return;
+  const c=getComputedStyle(b),room=b.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-b.firstElementChild.offsetHeight-parseFloat(c.rowGap||0);
+  t.style.webkitLineClamp=Math.max(1,Math.floor(room/parseFloat(getComputedStyle(t).lineHeight)));
+ }
+}
+// ใช้ความสูงที่มองเห็นจริง (บางเบราว์เซอร์คิด 100% รวมแถบเครื่องมือด้วย) ยกเว้นตอนคีย์บอร์ดขึ้น
+function viewport(){
+ if(/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName))return;
+ document.body.style.height=Math.min(window.visualViewport?.height||innerHeight,innerHeight)+'px';
+ scrollTo(0,0);fit();
+}
+addEventListener('resize',viewport);window.visualViewport?.addEventListener('resize',viewport);
+addEventListener('orientationchange',()=>setTimeout(viewport,300));
+addEventListener('focusout',()=>setTimeout(viewport,300));
+// กันหน้าจอเลื่อน/เด้งตามนิ้ว เลื่อนได้เฉพาะส่วนที่ยาวเกินจริงๆ
+document.addEventListener('touchmove',e=>{
+ if(e.target.closest('input[type=range],textarea,dialog'))return;
+ const box=e.target.closest('#list.flat,#m');
+ if(!box||box.scrollHeight<=box.clientHeight+1)e.preventDefault();
+},{passive:false});
 ['','#f2b84b','#5cc8ff','#7ee081','#ff8fab','#b79cff','#ff6b6b','#ffe45c','#ffffff'].forEach(c=>{
  const b=btn(c?' ':'สีอัตโนมัติ',()=>{if(sel<0||!songs[sel]){status('เลือกเพลงก่อนเลือกสี');return}songs[sel].color=c;store();list()});
  if(!c)b.id='nocolor';
@@ -345,15 +384,15 @@ $('save').onclick=()=>{
  songs[at].layers=P.map(({msb,lsb,pc,level,pan,mute,kbd})=>({msb,lsb,pc,level,pan,mute,kbd}));
  store();list();$('save').textContent=T('บันทึกแล้ว');
 };
-$('back').onclick=()=>show(false);
+$('back').onclick=()=>{show(false);fit()};
 const skip=d=>{for(let k=at+d;k>=0&&k<1024;k+=d)if(songs[k])return open(k)};
-$('ps').onclick=$('hp').onclick=()=>skip(-1);$('ns').onclick=$('hn').onclick=()=>skip(1);
-$('gear').onclick=()=>{$('prefs').hidden=!$('prefs').hidden};
+$('ps').onclick=()=>skip(-1);$('ns').onclick=()=>skip(1);
+$('gear').onclick=()=>{$('prefs').hidden=!$('prefs').hidden;fit()};
 function apply(){
  $('list').style.setProperty('--fs',cfg.fs);
  $('list').classList.toggle('bold',cfg.bold);
  document.documentElement.lang=cfg.en?'en':'th';
- ['up','down','del','add','go','clear','ps','ns','save','sync','send','fav','close','bd','ren','copy','paste','nocolor','hp','hn'].forEach(id=>{const e=$(id);e.dataset.th??=e.textContent;e.textContent=T(e.dataset.th)});
+ ['up','down','del','add','go','clear','ps','ns','save','sync','send','fav','close','bd','ren','copy','paste','nocolor','pl','pr'].forEach(id=>{const e=$(id);e.dataset.th??=e.textContent;e.textContent=T(e.dataset.th)});
  ['title','find'].forEach(id=>{const e=$(id);e.dataset.th??=e.placeholder;e.placeholder=T(e.dataset.th)});
  $('edit').textContent=T(editing?'เสร็จ':'แก้ไข');$('lang').textContent=cfg.en?'ไทย':'English';$('bd').className=cfg.bold?'sel-l':'';
  status(...st);listFavs();P.forEach((p,i)=>draw(i));list();
@@ -363,7 +402,7 @@ const size=d=>{cfg.fs=Math.min(Math.max(Math.round((cfg.fs+d)*10)/10,.8),1.6);ap
 $('fm').onclick=()=>size(-.1);$('fp').onclick=()=>size(.1);
 $('bd').onclick=()=>{cfg.bold=!cfg.bold;apply()};
 $('lang').onclick=()=>{cfg.en=!cfg.en;apply()};
-apply();
+apply();viewport();
 // อ่าน KBD SW ทีละ Layer ครบ 16 ในราว 1 วินาที เพื่อให้ตาม KBD SW Group บนเครื่อง
 let next=0,tick=0;
 setInterval(()=>{if(out&&!$('m').hidden&&(/FA-0/i.test(out.name)||++tick%3===0)){ask(zone(next,0),0x23);next=(next+1)%16}},60);
