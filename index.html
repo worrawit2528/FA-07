@@ -55,8 +55,8 @@ main{background:#55575e;border-radius:12px;padding:8px;gap:4px;grid-auto-rows:mi
 .s>button{width:100%}
 .s .name{height:auto;min-height:92px;background:#07090c;border:0;border-top:6px solid var(--c);border-radius:4px;display:flex;flex-direction:column;gap:4px;justify-content:space-between;padding:6px;overflow:hidden}
 .name b{color:var(--c)}.name small{color:#9fc4e8}
-.s>.round{width:100%;height:56px;flex:none;border-radius:12px;padding:0;font-size:calc(22px*var(--fs));font-weight:800}
-.s>.solo.on{background:#f2d13b;color:#000}.s>.muted{background:#e5484d}
+.sm>.round{width:100%;height:56px;flex:none;border-radius:12px;padding:0;font-size:calc(22px*var(--fs));font-weight:800}
+.sm>.solo.on{background:#f2d13b;color:#000}.sm>.muted{background:#e5484d}
 .fader{flex:1;position:relative;width:100%;min-height:150px;touch-action:none;cursor:pointer;writing-mode:horizontal-tb}
 .track{position:absolute;top:18px;bottom:18px;left:50%;width:6px;margin-left:-3px;background:#0b0c0e;border-radius:3px}
 .cap{position:absolute;left:50%;width:38px;height:58px;margin-left:-19px;bottom:calc((100% - 58px)*var(--v));border-radius:6px;border:1px solid #222;box-shadow:0 5px 8px #0009;background:linear-gradient(#0000 47%,#fff 47% 53%,#0000 53%),repeating-linear-gradient(#c9cbd0 0 3px,#7d8087 3px 6px)}
@@ -71,6 +71,25 @@ main{background:#55575e;border-radius:12px;padding:8px;gap:4px;grid-auto-rows:mi
 .scale{position:absolute;top:29px;bottom:29px;left:calc(50% + 26px);width:9px;background:repeating-linear-gradient(#ddd9 0 1px,#0000 1px 10%)}
 .s.playing .name{animation:blink .4s steps(1) infinite}
 @keyframes blink{0%{box-shadow:0 0 16px 5px var(--c),inset 0 0 26px var(--c)}50%{box-shadow:none}}
+html,body{overflow:hidden;overscroll-behavior:none;width:100%}
+main{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:100%;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;gap:3px;padding:4px}
+.s{min-width:0;min-height:0;padding:3px;gap:4px}
+.s .name{width:100%;min-width:0;overflow-wrap:anywhere}
+.sm{display:flex;flex-direction:column;gap:4px;width:100%}.sm>.round{width:100%;min-width:0}
+.pan{min-width:0;margin:0}.s>.kbd{min-width:0;padding:10px 2px}
+.fader{min-height:120px}
+@media (orientation:landscape){
+body{padding:4px;gap:4px}
+header,.row.play{padding:0;margin:0;gap:4px}
+.play button,.play input{padding:5px 8px;font-size:calc(13px*var(--fs))}
+.play h1,#song{font-size:calc(15px*var(--fs))!important}
+.s .name{min-height:0;height:auto;padding:3px;gap:1px;font-size:calc(11px*var(--fs))}
+.sm{flex-direction:row;gap:3px}.sm>.round{height:46px;flex:1 1 0;width:0}
+.s>.kbd{padding:6px 2px}
+output{font-size:calc(14px*var(--fs))!important;line-height:1}
+.pan{height:18px}
+.fader{min-height:90px}
+}
 </style></head><body>
 <section id="home" style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto">
 <header class="bar"><span id="st2"></span><div class="lcd"><h1>SET LIST</h1><div id="active">—</div></div><button id="gear" aria-label="Settings">⚙</button><button id="edit">แก้ไข</button></header>
@@ -125,7 +144,7 @@ const zone=(i,o)=>[0x18,0,0x40+i,o];
 P.forEach((p,i)=>{
  const s=document.createElement('section');s.className='s';s.style.setProperty('--c',COL[i%8]);
  s.innerHTML=`<button class="name"><b>Layer ${i+1}</b><span></span><small></small></button>
- <button class="round solo">S</button><button class="round mute">M</button>
+ <div class="sm"><button class="round solo">S</button><button class="round mute">M</button></div>
  <div class="fader" role="slider" aria-label="Volume"><div class="meter"><i></i></div><div class="scale"></div><div class="track"></div><div class="cap"></div></div><output></output>
  <input class="pan" type="range" max="127" aria-label="Pan"><button class="kbd"></button>`;
  $('m').append(s);p.el=s;
