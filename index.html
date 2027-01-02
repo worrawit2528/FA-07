@@ -144,7 +144,8 @@ body{padding:6px;gap:5px}
 .play button,.play input{padding:6px 8px;font-size:13px}
 header.play{gap:4px}.row.play{gap:4px;margin:0}
 .play h1,#song{font-size:14px!important}#st{font-size:12px}#tv{font-size:22px;min-width:30px}
-main{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:calc(50% - 2px);padding:3px}
+main{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:100%;padding:3px}
+.row.play{flex-wrap:wrap}#l1,#l2,#l3,#l4{flex:1 1 0;min-height:42px;font-size:15px!important}.row.play>span{flex:0 0 100%!important}#tm,#tp{flex:1 1 0}
 .s{gap:3px;padding:2px}.s .name{min-height:0;padding:3px;gap:1px;border-top-width:4px;font-size:11px}.name small{display:none}
 .sm{flex-direction:row;gap:3px}.sm>.round{height:34px;flex:1 1 0;width:0;font-size:16px;border-radius:8px}
 .fader{min-height:60px}.cap{width:32px;height:34px;margin-left:-16px;bottom:calc((100% - 34px)*var(--v))}
@@ -201,7 +202,7 @@ output{font-size:11px!important}.pan{height:12px}
 <header class="play" hidden><h1 id="set">FA-07</h1>
 <button id="prev">◀ Set</button><input id="setNo" type="number" min="1" max="512" value="1" style="width:80px"><button id="next">Set ▶</button>
 <button id="sync">อ่านค่าจากคีย์บอร์ด</button><span id="st">กำลังต่อ MIDI…</span></header>
-<div class="row play" hidden><button id="l1">Layer 1–8</button><button id="l2">Layer 9–16</button><span style="flex:1"></span><button id="tm">Transpose −</button><b id="tv" style="align-self:center">0</b><button id="tp">Transpose +</button></div>
+<div class="row play" hidden><button id="l1">Layer 1–8</button><button id="l2">Layer 9–16</button><button id="l3" hidden></button><button id="l4" hidden></button><span style="flex:1"></span><button id="tm">Transpose −</button><b id="tv" style="align-self:center">0</b><button id="tp">Transpose +</button></div>
 <main id="m" class="play" hidden></main>
 <dialog id="bk"><b id="bkt">สำรอง / กู้คืน Set List</b>
 <textarea id="bktext" rows="5" spellcheck="false" aria-label="Backup data" style="font-size:16px"></textarea>
@@ -380,8 +381,26 @@ let songs=[],at=-1,timer;
 try{songs=JSON.parse(localStorage.fa07songs)||[]}catch(e){}
 const store=()=>{try{localStorage.fa07songs=JSON.stringify(songs)}catch(e){status('บันทึกลงเครื่องไม่ได้')}};
 const btn=(text,fn,cls='')=>{const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b};
-function bank(b){if(M.layers<=8)b=0;P.forEach((p,i)=>p.el.hidden=(i>>3)!==b);$('l1').className=b?'':'sel-l';$('l2').className=b?'sel-l':''}
-$('l1').onclick=()=>bank(0);$('l2').onclick=()=>bank(1);bank(0);
+// จอมือถือแนวตั้งแสดงหน้าละ 4 Layer จออื่นหน้าละ 8
+const narrow=matchMedia('(max-width:600px)');
+let per=8,page4=0;
+function bank(b){
+ page4=b;
+ P.forEach((p,i)=>p.el.hidden=Math.floor(i/per)!==b);
+ [1,2,3,4].forEach(n=>$('l'+n).className=n-1===b?'sel-l':'');
+}
+function layout(){
+ const first=page4*per;per=narrow.matches?4:8;
+ [1,2,3,4].forEach(n=>{
+  const el=$('l'+n),from=(n-1)*per+1,to=Math.min(n*per,M.layers);
+  el.hidden=from>M.layers;
+  if(!el.hidden)el.textContent=(per===4?'':'Layer ')+from+'–'+(M.layers<=8&&to===8?'7 + R':to);
+  el.onclick=()=>bank(n-1);
+ });
+ bank(Math.floor(first/per));
+}
+narrow.addEventListener?narrow.addEventListener('change',layout):narrow.addListener(layout);
+layout();
 function show(play){$('home').hidden=play;document.querySelectorAll('.play').forEach(x=>x.hidden=!play)}
 let editing=false,sel=-1,query='',page=0,x0=null,swiped=false;
 function turn(d){page=(page+d+64)%64;list()}
@@ -615,8 +634,7 @@ $('bkload').onclick=()=>{
 };
 Object.entries(MODELS).forEach(([k,m])=>$('model').add(new Option(m.label,k)));$('model').value=MID;
 $('model').onchange=()=>{cfg.model=$('model').value;cfg.port='';try{localStorage.fa07cfg=JSON.stringify(cfg)}catch(e){}location.reload()};
-$('songSet').placeholder=M.unit;$('songSet').max=$('setNo').max=M.maxSet;$('l2').hidden=M.layers<=8;$('l1').textContent='Layer 1–'+(M.layers<=8?'7 + R':8);
-if(M.layers<=8)$('m').style.gridTemplateColumns='repeat(8,minmax(0,1fr))';
+$('songSet').placeholder=M.unit;$('songSet').max=$('setNo').max=M.maxSet;if(M.layers<=8)$('m').style.gridTemplateColumns='repeat(8,minmax(0,1fr))';
 $('prev').textContent='◀ '+(MID==='fa'?'Set':M.unit);$('next').textContent=(MID==='fa'?'Set':M.unit)+' ▶';$('set').textContent=M.label;
 const size=d=>{cfg.fs=Math.min(Math.max(Math.round((cfg.fs+d)*10)/10,.8),1.6);apply()};
 $('fm').onclick=()=>size(-.1);$('fp').onclick=()=>size(.1);
