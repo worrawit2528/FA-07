@@ -301,6 +301,9 @@ $('fm').onclick=()=>size(-.1);$('fp').onclick=()=>size(.1);
 $('bd').onclick=()=>{cfg.bold=!cfg.bold;apply()};
 $('lang').onclick=()=>{cfg.en=!cfg.en;apply()};
 apply();
+// อ่าน KBD SW ทีละ Layer ครบ 16 ในราว 1 วินาที เพื่อให้ตาม KBD SW Group บนเครื่อง
+let next=0;
+setInterval(()=>{if(out&&!$('m').hidden){ask(zone(next,0),0x23);next=(next+1)%16}},60);
 function ports(m){
  const pick=list=>{const a=[...list.values()];return a.find(x=>/FA-0/i.test(x.name))||a[0]};
  out=pick(m.outputs);const inp=pick(m.inputs);
