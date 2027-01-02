@@ -219,6 +219,14 @@ const sceneModel=o=>({layers:8,unit:'Scene',sel:[0,0x10,0,0],selName:[1,0,0,0],s
  o:{sw:0,mute:1,msb:2,lsb:3,pc:4,level:5,pan:6,coarse:7},coarse:true,z:{kbd:0,lo:1,hi:2},tr:[0,0,0,4],
  // Layer 8 คือ Part R (กลอง)
  toneName:(i,msb)=>i===7?[3,0,0,0]:(msb===70||msb===86)?null:[2,i,0,0],nameSize:16,...o});
+// FANTOM-06/07/08 และ FANTOM 6/7/8: Model ID 4 ไบต์ โครงสร้าง Scene 16 Zone
+const FANTOM_BANKS=[['Preset A',87,92,128],['Preset B',87,64,128],['Preset C',87,68,128],['Preset D',87,69,128],['Preset E',87,78,128],['Preset CMN',87,85,128],['User',87,0,128],
+['SN-A',89,65,128],['Drum Preset A',86,64,128],['Drum CMN',86,65,128],['Drum User',86,0,128]];
+const fantomTone=(i,msb)=>[87,93,101].includes(msb)?[2,0x10+i,0,0]:[86,92,100].includes(msb)?[2,0x30+2*i,0,0]:
+ msb===89?[4,i,0,0]:msb===90?[4,0x20,0,0]:msb===91?[4,0x40,0,0]:msb===97?[5,0x20+i,0,0]:msb===105?[5,i,0,0]:null;
+const fantomModel=o=>({id:[0,0,0,0x5B],layers:16,unit:'Scene',maxSet:512,banks:FANTOM_BANKS,
+ sel:[1,0,0,0],selName:[2,0,0,0],setName:16,part:(i,n)=>[2,0,0x10+i,n],zone:(i,n)=>[2,0,0x30+i,n],partSize:0x0A,zoneSize:6,
+ o:{msb:0,lsb:1,pc:2,sw:4,mute:5,level:7,pan:8},z:{kbd:0,lo:4,hi:5},tr:[1,0,0,3],toneName:fantomTone,nameSize:16,...o});
 const MODELS={
  fa:{label:'FA-06 / 07 / 08',id:[0,0,0x77],port:/FA-0/i,layers:16,unit:'Studio Set',maxSet:512,banks:FA_BANKS,
   sel:[1,0,0,4],selName:[0x18,0,0,0],setName:16,part:(i,n)=>[0x18,0,0x20+i,n],zone:(i,n)=>[0x18,0,0x40+i,n],partSize:0x4C,zoneSize:0x23,
@@ -235,7 +243,9 @@ const MODELS={
   o:{sw:1,msb:4,lsb:5,pc:6,level:7,pan:8,mute:0x1B},z:{kbd:1,lo:12,hi:13},tr:[1,0,0,0x12],
   // ต้องอยู่โหมด Performance ก่อน
   mode:[[1,0,0,0],1],
-  toneName:(i,msb)=>[0x11+(i>>2),(i%4)*0x20+([86,92,120].includes(msb)?0x10:0),0,0],nameSize:12}
+  toneName:(i,msb)=>[0x11+(i>>2),(i%4)*0x20+([86,92,120].includes(msb)?0x10:0),0,0],nameSize:12},
+ fantom0:fantomModel({label:'FANTOM-06 / 07 / 08',port:/FANTOM-?0/i}),
+ fantom:fantomModel({label:'FANTOM 6 / 7 / 8',port:/FANTOM(?!-?0)/i})
 };
 const COL=['#f2b84b','#5cc8ff','#7ee081','#ff8fab','#b79cff','#4fd9c4','#ff9f5a','#d6dd5e'];
 const $=id=>document.getElementById(id);
@@ -313,8 +323,9 @@ function receive(e){
  const d=e.data;
  const type=d[0]&0xF0;
  if(type===0x90||type===0x80){if(type===0x90&&d[2])held.add(d[1]);else held.delete(d[1]);P.forEach((_,i)=>mark(i));return}
- if(d[0]!==0xF0||d[1]!==0x41||M.id.some((x,k)=>d[3+k]!==x)||d[6]!==0x12)return;
- const addr=[...d.slice(7,11)],key=addr.join(),base=addr.slice(0,3).join(),v=d.slice(11,-2),txt=()=>String.fromCharCode(...v).trim();
+ const n=M.id.length;
+ if(d[0]!==0xF0||d[1]!==0x41||M.id.some((x,k)=>d[3+k]!==x)||d[3+n]!==0x12)return;
+ const addr=[...d.slice(4+n,8+n)],key=addr.join(),base=addr.slice(0,3).join(),v=d.slice(8+n,-2),txt=()=>String.fromCharCode(...v).replace(/[^ -~]/g,'').trim();
  const o=M.o,z=M.z;
  if(key===M.sel.join()){if(waiting)waiting(v)}
  else if(key===M.selName.join())$('set').textContent=txt();
