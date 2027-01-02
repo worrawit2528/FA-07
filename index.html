@@ -183,10 +183,12 @@ output{font-size:11px!important}.pan{height:12px}
 #back{min-width:190px;min-height:68px;font-size:24px;font-weight:700;border:2px solid #f2b84b}
 @media (max-width:600px){#back{min-width:130px;min-height:56px;font-size:19px}}
 @media (max-height:500px){#back{min-width:120px;min-height:44px;font-size:17px}}
-</style></head><body>
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17191d">
+</head><body>
 <section id="home" style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto">
 <header class="bar"><span id="st2"></span><img id="logo" alt="VHC" width="48" height="48"><div class="lcd"><h1>VHC SETLIST</h1><div id="active">—</div></div><button id="gear" aria-label="Settings">⚙</button><button id="edit">แก้ไข</button></header>
-<div class="row" id="prefs" hidden style="flex-wrap:wrap"><button id="fm">A−</button><button id="fp">A+</button><button id="bd">ตัวหนา</button><button id="lang">English</button><button id="onlyfav">★ Favorite</button><select id="model" aria-label="Keyboard model"></select><select id="port" aria-label="MIDI port"></select></div>
+<div class="row" id="prefs" hidden style="flex-wrap:wrap"><button id="fm">A−</button><button id="fp">A+</button><button id="bd">ตัวหนา</button><button id="lang">English</button><button id="onlyfav">★ Favorite</button><button id="backup">สำรอง / กู้คืน</button><select id="model" aria-label="Keyboard model"></select><select id="port" aria-label="MIDI port"></select></div>
 <div class="row" id="tools" hidden style="flex-wrap:wrap"><button id="star">★ Favorite</button><button id="up">◀ เลื่อน</button><button id="down">เลื่อน ▶</button><button id="del">ลบเพลงที่เลือก</button><button id="em">Transpose −</button><button id="ep">Transpose +</button><button id="copy">คัดลอก</button><button id="paste">วาง</button><button id="ren">บันทึกข้อความช่องนี้</button></div>
 <div class="row" id="colors" hidden style="flex-wrap:wrap"></div>
 
@@ -201,6 +203,14 @@ output{font-size:11px!important}.pan{height:12px}
 <button id="sync">อ่านค่าจากคีย์บอร์ด</button><span id="st">กำลังต่อ MIDI…</span></header>
 <div class="row play" hidden><button id="l1">Layer 1–8</button><button id="l2">Layer 9–16</button><span style="flex:1"></span><button id="tm">Transpose −</button><b id="tv" style="align-self:center">0</b><button id="tp">Transpose +</button></div>
 <main id="m" class="play" hidden></main>
+<dialog id="bk"><b id="bkt">สำรอง / กู้คืน Set List</b>
+<textarea id="bktext" rows="5" spellcheck="false" aria-label="Backup data" style="font-size:16px"></textarea>
+<button id="bkcopy">คัดลอกข้อความสำรอง</button>
+<button id="bksave">บันทึกเป็นไฟล์</button>
+<button id="bkpick">เลือกไฟล์สำรอง</button><input id="bkfile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+<button id="bkload">กู้คืนจากข้อความในช่อง</button>
+<small id="bkmsg" role="status"></small>
+<button id="bkclose">ปิด</button></dialog>
 <dialog id="d"><b id="dt"></b>
 <select id="bank"></select>
 <input id="no" type="number" min="1" value="1">
@@ -257,7 +267,7 @@ const M=MODELS[MID],BANKS=M.banks,FAVKEY=MID==='fa'?'fa07fav':'fa07fav_'+MID;
 const P=[...Array(M.layers)].map(()=>({level:100,pan:64,mute:0,kbd:0,name:'—',msb:0}));
 let out,cur=0,favs=[];
 try{favs=JSON.parse(localStorage[FAVKEY])||[]}catch(e){}
-const EN={'แก้ไข':'Edit','เสร็จ':'Done','◀ เลื่อน':'◀ Move','เลื่อน ▶':'Move ▶','ลบเพลงที่เลือก':'Delete song','กดอีกครั้งเพื่อลบ':'Tap again to delete',
+const EN={'แก้ไข':'Edit','สำรอง / กู้คืน':'Backup / Restore','สำรอง / กู้คืน Set List':'Backup / Restore Set List','คัดลอกข้อความสำรอง':'Copy backup text','บันทึกเป็นไฟล์':'Save as file','เลือกไฟล์สำรอง':'Choose backup file','กู้คืนจากข้อความในช่อง':'Restore from text','กดอีกครั้ง: เพลงเดิมจะถูกแทนที่':'Tap again: current songs will be replaced','ข้อความสำรองไม่ถูกต้อง':'Invalid backup text','แอปนี้บันทึกเป็นไฟล์ไม่ได้ ให้ใช้คัดลอกข้อความแทน':'This app cannot save files. Use copy instead','คัดลอกแล้ว นำไปเก็บในโน้ตหรือ LINE':'Copied. Keep it in Notes or LINE','คัดลอกไม่ได้ ให้กดค้างในช่องแล้วคัดลอกเอง':'Cannot copy. Long-press the box and copy','เสร็จ':'Done','◀ เลื่อน':'◀ Move','เลื่อน ▶':'Move ▶','ลบเพลงที่เลือก':'Delete song','กดอีกครั้งเพื่อลบ':'Tap again to delete',
 'ชื่อเพลง':'Song title','คัดลอก':'Copy','วาง':'Paste','กดอีกครั้งเพื่อวางทับ':'Tap again to overwrite','คัดลอกแล้ว ':'Copied: ','ยังไม่ได้คัดลอก':'Nothing copied yet','เลือกช่องที่จะวาง':'Select a box to paste into','บันทึกข้อความช่องนี้':'Save box text','เพิ่มเพลง':'Add song','ค้นหาชื่อเพลง':'Search songs','ค้นหา':'Search','ล้าง':'Clear','◀ เพลง':'◀ Song','เพลง ▶':'Song ▶','บันทึกเสียงเพลงนี้':'Save this song',
 'อ่านค่าจากคีย์บอร์ด':'Read from keyboard','เปลี่ยนเสียง':'Change tone','เก็บเป็นเสียงโปรด':'Save favorite tone','ปิด':'Close','เสียงโปรด…':'Favorite tones…','ตัวหนา':'Bold','สีอัตโนมัติ':'Auto color','◀ เพลงก่อนหน้า':'◀ Prev song','เพลงถัดไป ▶':'Next song ▶','◀ หน้าก่อน':'◀ Prev page','หน้าถัดไป ▶':'Next page ▶',
 'เล่นอยู่':'On','ปิดอยู่':'Off','เลือกเสียง ':'Tone for ','ชุดกลอง / อื่นๆ':'Drums / other','กำลังต่อ MIDI…':'Connecting MIDI…','บันทึกลงเครื่องไม่ได้':'Cannot save on this device',
@@ -532,12 +542,77 @@ function apply(){
  $('list').style.setProperty('--fs',cfg.fs);
  $('list').classList.toggle('bold',cfg.bold);
  document.documentElement.lang=cfg.en?'en':'th';
- ['up','down','del','add','go','clear','ps','ns','save','sync','send','fav','close','bd','ren','copy','paste','nocolor','pl','pr'].forEach(id=>{const e=$(id);e.dataset.th??=e.textContent;e.textContent=T(e.dataset.th)});
+ ['backup','bkt','bkcopy','bksave','bkpick','bkload','bkclose','up','down','del','add','go','clear','ps','ns','save','sync','send','fav','close','bd','ren','copy','paste','nocolor','pl','pr'].forEach(id=>{const e=$(id);e.dataset.th??=e.textContent;e.textContent=T(e.dataset.th)});
  ['title','find'].forEach(id=>{const e=$(id);e.dataset.th??=e.placeholder;e.placeholder=T(e.dataset.th)});
  $('edit').textContent=T(editing?'เสร็จ':'แก้ไข');$('lang').textContent=cfg.en?'ไทย':'English';$('bd').className=cfg.bold?'sel-l':'';
  status(...st);listFavs();P.forEach((p,i)=>draw(i));list();
  try{localStorage.fa07cfg=JSON.stringify(cfg)}catch(e){}
 }
+// สำรอง/กู้คืน: ข้อมูลทั้งหมดเป็นข้อความ JSON ใช้ได้ทุกเบราว์เซอร์ (บางตัวดาวน์โหลดไฟล์ไม่ได้)
+const favKeys=()=>Object.keys(MODELS).map(k=>k==='fa'?'fa07fav':'fa07fav_'+k);
+function backupText(){
+ const fav={};favKeys().forEach(k=>{try{const a=JSON.parse(localStorage[k]);if(a.length)fav[k]=a}catch(e){}});
+ const {fs,bold,en,model}=cfg;
+ return JSON.stringify({app:'vhc-setlist',v:1,songs,fav,cfg:{fs,bold,en,model}});
+}
+function readBackup(text){
+ const d=JSON.parse(text);
+ if(d.app!=='vhc-setlist'||!Array.isArray(d.songs)||d.songs.length>1024)throw 0;
+ const num=(x,a,b,def)=>Number.isFinite(+x)?Math.min(Math.max(Math.round(+x),a),b):def;
+ const list=d.songs.map(g=>{
+  if(!g)return null;if(typeof g.title!=='string')throw 0;
+  const o={title:g.title,set:num(g.set,1,512,1)};
+  if(g.tr)o.tr=num(g.tr,-5,6,0);
+  if(/^#[0-9a-f]{6}$/i.test(g.color))o.color=g.color;
+  if(g.fav)o.fav=true;
+  if(Array.isArray(g.layers)){o.layers=g.layers.slice(0,16).map(l=>Object.fromEntries(['msb','lsb','pc','level','pan','mute','kbd'].map(k=>[k,num(l&&l[k],0,127,0)])));if(MODELS[g.lm])o.lm=g.lm}
+  return o;
+ });
+ const fav={};favKeys().forEach(k=>{const a=d.fav&&d.fav[k];if(Array.isArray(a))fav[k]=a.map(f=>({label:String(f.label),msb:num(f.msb,0,127,0),lsb:num(f.lsb,0,127,0),pc:num(f.pc,0,127,0)}))});
+ const c=d.cfg||{},conf={fs:Math.min(Math.max(+c.fs||1,.8),1.6),bold:!!c.bold,en:!!c.en,model:MODELS[c.model]?c.model:MID};
+ return {list,fav,conf};
+}
+const say=t=>{$('bkmsg').textContent=T(t)};
+let loadArm=false;
+const disarm=()=>{loadArm=false;$('bkload').textContent=T('กู้คืนจากข้อความในช่อง')};
+$('backup').onclick=()=>{$('bktext').value=backupText();say('');disarm();$('bk').showModal()};
+$('bkclose').onclick=()=>$('bk').close();
+$('bktext').oninput=disarm;
+$('bkcopy').onclick=async()=>{
+ const t=$('bktext');
+ try{await navigator.clipboard.writeText(t.value);say('คัดลอกแล้ว นำไปเก็บในโน้ตหรือ LINE')}
+ catch(e){t.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}say(ok?'คัดลอกแล้ว นำไปเก็บในโน้ตหรือ LINE':'คัดลอกไม่ได้ ให้กดค้างในช่องแล้วคัดลอกเอง')}
+};
+// iPad: ใช้แผ่นแชร์ของระบบ (เลือก "บันทึกไปยังไฟล์" ได้) เพราะแอปเบราว์เซอร์ MIDI มักดาวน์โหลดไฟล์ไม่ได้
+const isIOS=/iPad|iPhone/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const noFile='แอปนี้บันทึกเป็นไฟล์ไม่ได้ ให้ใช้คัดลอกข้อความแทน';
+$('bksave').onclick=async()=>{
+ const name=`VHC-Setlist-${new Date().toISOString().slice(0,10)}.json`,text=backupText();
+ if(isIOS){
+  try{
+   // ลองแบบ .json ก่อน บางเครื่องยอมแชร์เฉพาะไฟล์ข้อความ
+   const files=[new File([text],name,{type:'application/json'}),new File([text],name.replace('.json','.txt'),{type:'text/plain'})];
+   const f=files.find(f=>navigator.canShare&&navigator.canShare({files:[f]}));
+   if(!f){say(noFile);return}
+   await navigator.share({files:[f]});say('');
+  }catch(e){if(e.name!=='AbortError')say(noFile)}
+  return;
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('bkpick').onclick=()=>$('bkfile').click();
+$('bkfile').onchange=async()=>{const f=$('bkfile').files[0];if(f){$('bktext').value=await f.text();$('bkfile').value='';disarm();say('')}};
+$('bkload').onclick=()=>{
+ let b;try{b=readBackup($('bktext').value.trim())}catch(e){say('ข้อความสำรองไม่ถูกต้อง');disarm();return}
+ if(!loadArm){loadArm=true;$('bkload').textContent=T('กดอีกครั้ง: เพลงเดิมจะถูกแทนที่');say(`${T('พบ')} ${b.list.filter(Boolean).length} ${T('เพลง')}`);return}
+ try{
+  localStorage.fa07songs=JSON.stringify(b.list);
+  Object.entries(b.fav).forEach(([k,a])=>localStorage[k]=JSON.stringify(a));
+  localStorage.fa07cfg=JSON.stringify({...b.conf,port:cfg.port});
+ }catch(e){say('บันทึกลงเครื่องไม่ได้');return}
+ location.reload();
+};
 Object.entries(MODELS).forEach(([k,m])=>$('model').add(new Option(m.label,k)));$('model').value=MID;
 $('model').onchange=()=>{cfg.model=$('model').value;cfg.port='';try{localStorage.fa07cfg=JSON.stringify(cfg)}catch(e){}location.reload()};
 $('songSet').placeholder=M.unit;$('songSet').max=$('setNo').max=M.maxSet;$('l2').hidden=M.layers<=8;$('l1').textContent='Layer 1–'+(M.layers<=8?'7 + R':8);
@@ -566,4 +641,5 @@ function ports(m){
 if(navigator.requestMIDIAccess)
  navigator.requestMIDIAccess({sysex:true}).then(m=>{ports(m);m.onstatechange=e=>{if(e.port.type==='output')ports(m)}},()=>status('ไม่ได้รับอนุญาตให้ใช้ MIDI'));
 else status('เบราว์เซอร์นี้ไม่รองรับ MIDI');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
