@@ -29,15 +29,60 @@ dialog>*{width:100%;margin-top:8px}
 .row .song{flex:1;text-align:left;font-size:22px;padding:16px}
 input[type=text]{background:#2a2e35;color:#eef0f2;border:1px solid #454b55;border-radius:6px;padding:10px;font-size:16px;flex:1}
 .sel-l{background:#f2b84b;color:#000}
+:root{--fs:1}
+body{font-size:calc(16px*var(--fs))}
+button,select,input[type=number],input[type=text],#list button{font-size:calc(15px*var(--fs))}
+h1{font-size:calc(18px*var(--fs))}.name{font-size:calc(13px*var(--fs))}
+output,#song{font-size:calc(20px*var(--fs))!important}
+body.bold,body.bold button,body.bold input,body.bold select{font-weight:800}
+body{background:#121318}
+button,select,input[type=number],input[type=text]{background:linear-gradient(#3b3e45,#292c32);border:1px solid #14151a;box-shadow:inset 0 1px #ffffff1f,0 2px 4px #0007;border-radius:8px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:linear-gradient(#34373d,#26292f);border:1px solid #454a53;border-radius:10px;padding:8px}
+.lcd{background:#14140f;border:1px solid #4a4636;border-radius:8px;padding:6px 14px;flex:1;min-width:200px}
+.lcd h1{font-size:calc(17px*var(--fs));color:#e9e2c8}#active{color:#c9b46f;font-size:calc(13px*var(--fs))}
+#st2{background:#10241a;color:#5ee08f;border-radius:6px;padding:8px 10px;font-size:calc(12px*var(--fs))}
+.sel-l,.bar .sel-l{background:#f2b84b;color:#000}
+#list{width:100%;gap:10px}
+#list button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:10px;color:#fff;border:2px solid var(--c);border-top-width:8px;background:color-mix(in srgb,var(--c) 24%,#16181d)}
+#list .num{color:var(--c);font-weight:700;font-size:calc(19px*var(--fs))}
+#list .ttl{font-weight:700;font-size:calc(17px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#list .tag{display:flex;gap:6px;font-size:calc(12px*var(--fs))}
+#list .tag i{font-style:normal;background:#0006;border-radius:5px;padding:2px 6px}
+#list .on{outline:3px solid #fff;box-shadow:0 0 18px var(--c)}
+#list .empty{align-items:center;justify-content:center;border:1px dashed #454a53;background:#1a1c21;box-shadow:none}
+main{background:#55575e;border-radius:12px;padding:8px;gap:4px;grid-auto-rows:minmax(420px,1fr)}
+.s{background:linear-gradient(#6a6c73,#575960);border:0;padding:4px;align-items:center;color:#fff}
+.s>button{width:100%}
+.s .name{height:auto;min-height:92px;background:#07090c;border:0;border-top:6px solid var(--c);border-radius:4px;display:flex;flex-direction:column;gap:4px;justify-content:space-between;padding:6px;overflow:hidden}
+.name b{color:var(--c)}.name small{color:#9fc4e8}
+.s>.round{width:44px;height:34px;flex:none;border-radius:17px;padding:0;font-size:12px;font-weight:700}
+.s>.solo.on{background:#f2d13b;color:#000}.s>.muted{background:#e5484d}
+.fader{flex:1;position:relative;width:100%;min-height:150px;touch-action:none;cursor:pointer;writing-mode:horizontal-tb}
+.track{position:absolute;top:18px;bottom:18px;left:50%;width:6px;margin-left:-3px;background:#0b0c0e;border-radius:3px}
+.cap{position:absolute;left:50%;width:38px;height:58px;margin-left:-19px;bottom:calc((100% - 58px)*var(--v));border-radius:6px;border:1px solid #222;box-shadow:0 5px 8px #0009;background:linear-gradient(#0000 47%,#fff 47% 53%,#0000 53%),repeating-linear-gradient(#c9cbd0 0 3px,#7d8087 3px 6px)}
+.pan{width:100%}
+.s>.kbd{font-size:calc(12px*var(--fs))}.s>.kbd.on{background:#292c32;color:#fff;box-shadow:0 0 0 2px var(--c),0 0 10px var(--c)}
+#home input[type=text]{min-width:90px;width:90px}
+#list button{aspect-ratio:auto;height:calc((100dvh - 270px)/4);min-height:calc(92px*var(--fs))}
+.meter{position:absolute;top:29px;bottom:29px;left:calc(50% - 40px);width:16px;background:#0b0c0e;border:1px solid #222;border-radius:3px}
+.meter i{position:absolute;inset:0;background:linear-gradient(to top,#35e04a,#d8f52a 72%,#ffb020 86%,#ff3b30);clip-path:inset(calc((1 - var(--v))*100%) 0 0 0);filter:grayscale(1) brightness(.45)}
+.meter.lit i{filter:drop-shadow(0 0 5px #b6f52a)}
+.meter::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 5px,#0b0c0e 5px 7px)}
+.scale{position:absolute;top:29px;bottom:29px;left:calc(50% + 26px);width:9px;background:repeating-linear-gradient(#ddd9 0 1px,#0000 1px 10%)}
+.s.playing .name{animation:blink .4s steps(1) infinite}
+@keyframes blink{0%{box-shadow:0 0 16px 5px var(--c),inset 0 0 26px var(--c)}50%{box-shadow:none}}
 </style></head><body>
 <section id="home" style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto">
-<header><h1>Set List</h1><span id="st2"></span><button id="edit">แก้ไข</button></header>
-<div class="row" id="tools" hidden><button id="up">◀ เลื่อน</button><button id="down">เลื่อน ▶</button><button id="del">ลบเพลงที่เลือก</button><button id="em">Transpose −</button><button id="ep">Transpose +</button></div>
+<header class="bar"><span id="st2"></span><div class="lcd"><h1>SET LIST</h1><div id="active">—</div></div><button id="gear" aria-label="Settings">⚙</button><button id="edit">แก้ไข</button></header>
+<div class="row" id="prefs" hidden style="flex-wrap:wrap"><button id="fm">A−</button><button id="fp">A+</button><button id="bd">ตัวหนา</button><button id="lang">English</button><button id="onlyfav">★ Favorite</button></div>
+<div class="row" id="tools" hidden style="flex-wrap:wrap"><button id="star">★ Favorite</button><button id="up">◀ เลื่อน</button><button id="down">เลื่อน ▶</button><button id="del">ลบเพลงที่เลือก</button><button id="em">Transpose −</button><button id="ep">Transpose +</button></div>
 <div class="row" id="colors" hidden style="flex-wrap:wrap"></div>
-<div class="row"><input id="title" type="text" placeholder="ชื่อเพลง"><input id="songSet" type="number" min="1" max="512" placeholder="Studio Set" style="width:130px"><button id="add">เพิ่มเพลง</button></div>
-<div class="row"><input id="find" type="text" placeholder="ค้นหาชื่อเพลง"><button id="go">ค้นหา</button><button id="clear">ล้าง</button></div>
-<div class="row" style="justify-content:center;align-items:center"><button id="pl">◀</button><b id="page"></b><button id="pr">▶</button></div>
-<div id="list"></div></section>
+
+
+
+<div class="row" style="flex-wrap:wrap"><input id="title" type="text" placeholder="ชื่อเพลง"><input id="songSet" type="number" min="1" max="512" placeholder="Studio Set" style="width:130px"><button id="add">เพิ่มเพลง</button><input id="find" type="text" placeholder="ค้นหาชื่อเพลง"><button id="go">ค้นหา</button><button id="clear">ล้าง</button></div>
+<div id="list"></div>
+<div class="bar" style="margin-top:auto;justify-content:space-between"><div style="display:flex;gap:8px;align-items:center"><button id="pl">◀</button><b id="page"></b><button id="pr">▶</button></div><span style="flex:1"></span><button id="hp">◀ เพลงก่อนหน้า</button><button id="hn">เพลงถัดไป ▶</button></div></section>
 <header class="play" hidden><button id="back">‹ Set List</button><button id="ps">◀ เพลง</button><b id="song" style="font-size:20px"></b><button id="ns">เพลง ▶</button><button id="save">บันทึกเสียงเพลงนี้</button></header>
 <header class="play" hidden><h1 id="set">FA-07</h1>
 <button id="prev">◀ Set</button><input id="setNo" type="number" min="1" max="512" value="1" style="width:80px"><button id="next">Set ▶</button>
@@ -60,7 +105,16 @@ const $=id=>document.getElementById(id);
 const P=[...Array(16)].map(()=>({level:100,pan:64,mute:0,kbd:0,name:'—',msb:0}));
 let out,cur=0,favs=[];
 try{favs=JSON.parse(localStorage.fa07fav)||[]}catch(e){}
-const status=t=>{$('st').textContent=$('st2').textContent=t};
+const EN={'แก้ไข':'Edit','เสร็จ':'Done','◀ เลื่อน':'◀ Move','เลื่อน ▶':'Move ▶','ลบเพลงที่เลือก':'Delete song','กดอีกครั้งเพื่อลบ':'Tap again to delete',
+'ชื่อเพลง':'Song title','เพิ่มเพลง':'Add song','ค้นหาชื่อเพลง':'Search songs','ค้นหา':'Search','ล้าง':'Clear','◀ เพลง':'◀ Song','เพลง ▶':'Song ▶','บันทึกเสียงเพลงนี้':'Save this song',
+'อ่านค่าจาก FA':'Read from FA','เปลี่ยนเสียง':'Change tone','เก็บเป็นเสียงโปรด':'Save favorite tone','ปิด':'Close','เสียงโปรด…':'Favorite tones…','ตัวหนา':'Bold','สีอัตโนมัติ':'Auto color','◀ เพลงก่อนหน้า':'◀ Prev song','เพลงถัดไป ▶':'Next song ▶',
+'เล่นอยู่':'On','ปิดอยู่':'Off','เลือกเสียง Layer ':'Tone for Layer ','ชุดกลอง / อื่นๆ':'Drums / other','กำลังต่อ MIDI…':'Connecting MIDI…','บันทึกลงเครื่องไม่ได้':'Cannot save on this device',
+'หน้า':'Page','พบ':'Found','เพลง':'songs','เลือกเพลงก่อน':'Select a song first','ใส่ชื่อเพลง และ Studio Set 1–512':'Enter a title and Studio Set 1–512','หน้านี้เต็มแล้ว เลื่อนไปหน้าอื่น':'Page full, go to another page',
+'ยังอ่านค่าจาก FA ไม่ครบ':'Still reading from FA','บันทึกแล้ว':'Saved','ต่อกับ ':'Connected: ','ไม่พบ FA-07 ตรวจสาย USB':'FA-07 not found, check USB','ไม่ได้รับอนุญาตให้ใช้ MIDI':'MIDI permission denied','เบราว์เซอร์นี้ไม่รองรับ MIDI':'This browser has no MIDI support'};
+let cfg={fs:1,bold:false,en:false},onlyFav=false,st=['กำลังต่อ MIDI…',''];
+try{Object.assign(cfg,JSON.parse(localStorage.fa07cfg))}catch(e){}
+const T=t=>cfg.en?EN[t]||t:t;
+const status=(t,x='')=>{st=[t,x];$('st').textContent=$('st2').textContent=T(t)+x};
 const sum=a=>(128-a.reduce((x,y)=>x+y,0)%128)%128;
 function sx(cmd,body){if(out)out.send([0xF0,0x41,0x10,0,0,0x77,cmd,...body,sum(body),0xF7])}
 const set=(addr,...data)=>sx(0x12,[...addr,...data]);
@@ -70,24 +124,34 @@ const zone=(i,o)=>[0x18,0,0x40+i,o];
 
 P.forEach((p,i)=>{
  const s=document.createElement('section');s.className='s';s.style.setProperty('--c',COL[i%8]);
- s.innerHTML=`<b>Layer ${i+1}</b><button class="name"></button><button class="kbd"></button>
- <input class="fader" type="range" max="127" aria-label="ความดัง"><output></output>
- <input class="pan" type="range" max="127" aria-label="Pan"><button class="solo">Solo</button><button class="mute">Mute</button>`;
+ s.innerHTML=`<button class="name"><b>Layer ${i+1}</b><span></span><small></small></button>
+ <button class="round solo">S</button><button class="round mute">M</button>
+ <div class="fader" role="slider" aria-label="Volume"><div class="meter"><i></i></div><div class="scale"></div><div class="track"></div><div class="cap"></div></div><output></output>
+ <input class="pan" type="range" max="127" aria-label="Pan"><button class="kbd"></button>`;
  $('m').append(s);p.el=s;
  const q=c=>s.querySelector(c);
- q('.fader').oninput=e=>{p.level=+e.target.value;set(part(i,9),p.level);draw(i)};
- q('.pan').oninput=e=>{p.pan=+e.target.value;set(part(i,10),p.pan)};
+ const f=q('.fader');let y0=null,v0;
+ f.onpointerdown=e=>{y0=e.clientY;v0=p.level;f.setPointerCapture(e.pointerId)};
+ f.onpointermove=e=>{if(y0===null)return;const v=Math.min(Math.max(Math.round(v0+(y0-e.clientY)*127/(f.clientHeight-58)),0),127);if(v!==p.level){p.level=v;set(part(i,9),v);draw(i)}};
+ f.onpointerup=f.onpointercancel=()=>{y0=null};
+ q('.pan').oninput=e=>{p.pan=+e.target.value;set(part(i,10),p.pan);draw(i)};
  q('.mute').onclick=()=>{p.mute^=1;applyMute();draw(i)};
- q('.solo').onclick=()=>{p.solo=!p.solo;applyMute();draw(i)};
+ q('.solo').onclick=()=>{p.solo=!p.solo;applyMute();P.forEach((_,k)=>draw(k))};
  q('.kbd').onclick=()=>{p.kbd^=1;if(p.kbd)set(part(i,1),1);set(zone(i,2),p.kbd);draw(i)};
- q('.name').onclick=()=>{cur=i;$('dt').textContent='เลือกเสียง Layer '+(i+1);$('d').showModal()};
+ q('.name').onclick=()=>{cur=i;$('dt').textContent=T('เลือกเสียง Layer ')+(i+1);$('d').showModal()};
  draw(i);
 });
+const held=new Set();
+function mark(i){
+ const p=P[i],heard=!!p.kbd&&!p.mute&&(!soloing()||!!p.solo);
+ p.el.classList.toggle('playing',heard&&[...held].some(n=>n>=(p.lo??0)&&n<=(p.hi??127)));
+}
 function draw(i){
  const p=P[i],q=c=>p.el.querySelector(c);
- q('.name').textContent=p.name;q('.fader').value=p.level;q('output').value=p.level;q('.pan').value=p.pan;
- q('.mute').classList.toggle('muted',!!p.mute);q('.solo').classList.toggle('on',!!p.solo);
- q('.kbd').classList.toggle('on',!!p.kbd);q('.kbd').textContent=p.kbd?'เล่นอยู่':'ปิดอยู่';
+ q('.name span').textContent=T(p.name);q('.name small').textContent=`PAN ${p.pan-64}`;q('.fader').style.setProperty('--v',p.level/127);q('output').value=p.level;q('.pan').value=p.pan;
+ q('.meter').classList.toggle('lit',!!p.kbd&&!p.mute&&(!soloing()||!!p.solo));
+ q('.mute').classList.toggle('muted',!!p.mute);mark(i);q('.solo').classList.toggle('on',!!p.solo);
+ q('.kbd').classList.toggle('on',!!p.kbd);q('.kbd').textContent=T(p.kbd?'เล่นอยู่':'ปิดอยู่');
 }
 const soloing=()=>P.some(p=>p.solo);
 function applyMute(){const on=soloing();P.forEach((p,i)=>set(part(i,0x25),on?(p.solo?0:1):p.mute))}
@@ -104,12 +168,14 @@ function sync(){
 }
 function receive(e){
  const d=e.data;
+ const type=d[0]&0xF0;
+ if(type===0x90||type===0x80){if(type===0x90&&d[2])held.add(d[1]);else held.delete(d[1]);P.forEach((_,i)=>mark(i));return}
  if(d[0]!==0xF0||d[1]!==0x41||d[5]!==0x77||d[6]!==0x12)return;
  const [a,b,c]=d.slice(7,10),v=d.slice(11,-2),txt=()=>String.fromCharCode(...v).trim();
  if(a===0x18&&c===0)$('set').textContent=txt();
  else if(a===0x18&&c>=0x20&&c<0x30){
   const i=c-0x20,p=P[i];p.msb=v[6];p.lsb=v[7];p.pc=v[8];p.ok=true;p.level=v[9];p.pan=v[10];if(!soloing())p.mute=v[0x25];draw(i);setTimeout(()=>askName(i),100);
- }else if(a===0x18&&c>=0x40&&c<0x50){P[c-0x40].kbd=v[2];draw(c-0x40)}
+ }else if(a===0x18&&c>=0x40&&c<0x50){P[c-0x40].lo=v[0];P[c-0x40].hi=v[1];P[c-0x40].kbd=v[2];draw(c-0x40)}
  else if(a>=0x19&&a<=0x1C){const i=(a-0x19)*4+(b>>5);P[i].name=txt();draw(i)}
 }
 function tone(msb,lsb,pc){
@@ -120,14 +186,14 @@ function picked(){
  const n=Math.min(Math.max(+$('no').value||1,1),count)-1;
  return {label:label+' '+(n+1),msb,lsb:base+(n>>7),pc:n%128};
 }
-function listFavs(){$('favs').replaceChildren(new Option('เสียงโปรด…',''),...favs.map((f,k)=>new Option(f.label,k)))}
+function listFavs(){$('favs').replaceChildren(new Option(T('เสียงโปรด…'),''),...favs.map((f,k)=>new Option(f.label,k)))}
 BANKS.forEach((b,k)=>$('bank').add(new Option(`${b[0]} (1–${b[3]})`,k)));listFavs();
 $('send').onclick=()=>{const t=picked();tone(t.msb,t.lsb,t.pc)};
 $('fav').onclick=()=>{favs.push(picked());try{localStorage.fa07fav=JSON.stringify(favs)}catch(e){}listFavs()};
 $('favs').onchange=e=>{const f=favs[e.target.value];if(f)tone(f.msb,f.lsb,f.pc);e.target.value=''};
 $('close').onclick=()=>$('d').close();
 function studio(step){
- unsolo();
+ unsolo();held.clear();
  const n=Math.min(Math.max((+$('setNo').value||1)+step,1),512);$('setNo').value=n;
  set([1,0,0,4],85,(n-1)>>7,(n-1)%128);setTimeout(sync,600);
 }
@@ -141,27 +207,32 @@ function bank(b){P.forEach((p,i)=>p.el.hidden=(i>>3)!==b);$('l1').className=b?''
 $('l1').onclick=()=>bank(0);$('l2').onclick=()=>bank(1);bank(0);
 function show(play){$('home').hidden=play;document.querySelectorAll('.play').forEach(x=>x.hidden=!play)}
 let editing=false,sel=-1,query='',page=0,x0=null,swiped=false;
-function turn(d){page=Math.min(Math.max(page+d,0),63);list()}
+function turn(d){page=(page+d+64)%64;list()}
 $('pl').onclick=()=>turn(-1);$('pr').onclick=()=>turn(1);
 $('list').onpointerdown=e=>{x0=e.clientX;swiped=false};
-$('list').onpointerup=e=>{if(x0===null||query)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>60){swiped=true;turn(dx<0?1:-1)}};
+$('list').onpointerup=e=>{if(x0===null||query||onlyFav)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>60){swiped=true;turn(dx<0?1:-1)}};
 $('list').addEventListener('click',e=>{if(swiped){e.stopPropagation();swiped=false}},true);
 function list(){
- $('page').textContent=`หน้า ${page+1} / 64`;
- const keys=query?songs.map((g,k)=>g&&g.title.toLowerCase().includes(query)?k:-1).filter(k=>k>=0):[...Array(16)].map((_,n)=>page*16+n);
- if(query)$('page').textContent=`พบ ${keys.length} เพลง`;
+ $('page').textContent=`${T('หน้า')} ${page+1} / 64`;
+ const flat=query||onlyFav;
+ const keys=flat?songs.map((g,k)=>g&&g.title.toLowerCase().includes(query)&&(!onlyFav||g.fav)?k:-1).filter(k=>k>=0):[...Array(16)].map((_,n)=>page*16+n);
+ if(flat)$('page').textContent=`${onlyFav?'★ ':''}${T('พบ')} ${keys.length} ${T('เพลง')}`;
  $('list').replaceChildren(...keys.map(k=>{
   const g=songs[k];
   if(!g)return btn('+',()=>$('title').focus(),'empty');
-  const b=btn(`${query?(k>>4)+1+'-':''}${k%16+1}\n${g.title}\nSet ${g.set}  |  Key ${signed(g.tr||0)}`,()=>{
-   if(editing){sel=k;list()}else if(k===at){show(true)}else open(k)
-  },editing?(sel===k?'sel':''):(k===at?'on':''));
-  if(g.color){b.style.background=g.color;b.style.color='#000'}
+  const b=btn('',()=>{if(editing){sel=k;list()}else if(k===at){show(true)}else open(k)},editing?(sel===k?'sel':''):(k===at?'on':''));
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
+  const tag=el('span','tag','');
+  tag.append(el('i','',`SET ${g.set}`),el('i','',`TRP ${signed(g.tr||0)}`));
+  b.append(el('span','num',`${flat?(k>>4)+1+'-':''}${String(k%16+1).padStart(2,'0')}${g.fav?' ★':''}`),el('span','ttl',g.title),tag);
+  b.style.setProperty('--c',g.color||COL[k%8]);
   return b;
  }));
+ $('active').textContent=songs[at]?songs[at].title:'—';
 }
 ['','#f2b84b','#5cc8ff','#7ee081','#ff8fab','#b79cff','#ff6b6b','#ffe45c','#ffffff'].forEach(c=>{
- const b=btn(c?' ':'ไม่มีสี',()=>{if(sel<0||!songs[sel]){status('เลือกเพลงก่อนเลือกสี');return}songs[sel].color=c;store();list()});
+ const b=btn(c?' ':'สีอัตโนมัติ',()=>{if(sel<0||!songs[sel]){status('เลือกเพลงก่อนเลือกสี');return}songs[sel].color=c;store();list()});
+ if(!c)b.id='nocolor';
  b.style.cssText='min-width:48px;height:44px'+(c?';background:'+c:'');$('colors').append(b);
 });
 const signed=n=>n>0?'+'+n:''+n;
@@ -176,13 +247,16 @@ $('tm').onclick=()=>transpose(at,-1);$('tp').onclick=()=>transpose(at,1);
 $('find').oninput=$('go').onclick=()=>{query=$('find').value.trim().toLowerCase();list()};
 $('clear').onclick=()=>{$('find').value=query='';list()};
 function move(d){const j=sel+d;if(sel<0||j<0||j>1023)return;[songs[sel],songs[j]]=[songs[j]||null,songs[sel]||null];sel=j;at=-1;page=j>>4;store();list()}
-$('edit').onclick=()=>{editing=!editing;sel=-1;$('tools').hidden=$('colors').hidden=!editing;$('edit').textContent=editing?'เสร็จ':'แก้ไข';list()};
+$('edit').onclick=()=>{editing=!editing;sel=-1;$('tools').hidden=$('colors').hidden=!editing;$('edit').textContent=T(editing?'เสร็จ':'แก้ไข');list()};
 $('up').onclick=()=>move(-1);$('down').onclick=()=>move(1);
-$('del').onclick=()=>{if(sel<0)return;const b=$('del');if(b.textContent!=='กดอีกครั้งเพื่อลบ'){b.textContent='กดอีกครั้งเพื่อลบ';return}songs[sel]=null;sel=-1;at=-1;b.textContent='ลบเพลงที่เลือก';store();list()};
+let armed=false;
+$('del').onclick=()=>{if(sel<0)return;if(!armed){armed=true;$('del').textContent=T('กดอีกครั้งเพื่อลบ');return}armed=false;songs[sel]=null;sel=-1;at=-1;$('del').textContent=T('ลบเพลงที่เลือก');store();list()};
+$('star').onclick=()=>{const g=songs[sel];if(!g){status('เลือกเพลงก่อน');return}g.fav=!g.fav;store();list()};
+$('onlyfav').onclick=()=>{onlyFav=!onlyFav;$('onlyfav').className=onlyFav?'sel-l':'';list()};
 function open(k){
  if(!songs[k])return;
- unsolo();at=k;const g=songs[k];clearTimeout(timer);
- page=k>>4;list();$('song').textContent=`${page+1}-${k%16+1} ${g.title}`;$('setNo').value=g.set;$('save').textContent='บันทึกเสียงเพลงนี้';
+ unsolo();held.clear();at=k;const g=songs[k];clearTimeout(timer);
+ page=k>>4;list();$('song').textContent=`${page+1}-${k%16+1} ${g.title}`;$('setNo').value=g.set;$('save').textContent=T('บันทึกเสียงเพลงนี้');
  P.forEach((p,i)=>{p.ok=false;p.name='—';draw(i)});
  set([1,0,0,4],85,(g.set-1)>>7,(g.set-1)%128);
  $('tv').textContent=(g.tr>0?'+':'')+(g.tr||0);
@@ -197,26 +271,41 @@ function open(k){
 }
 $('add').onclick=()=>{
  const title=$('title').value.trim(),n=Math.round(+$('songSet').value);
- if(!title||!(n>=1&&n<=512)){$('title').placeholder='ใส่ชื่อเพลง และ Studio Set 1–512';return}
+ if(!title||!(n>=1&&n<=512)){$('title').placeholder=T('ใส่ชื่อเพลง และ Studio Set 1–512');return}
  let k=page*16;while(k<page*16+16&&songs[k])k++;
- if(k===page*16+16){$('title').value='';$('title').placeholder='หน้านี้เต็มแล้ว เลื่อนไปหน้าอื่น';return}
+ if(k===page*16+16){$('title').value='';$('title').placeholder=T('หน้านี้เต็มแล้ว เลื่อนไปหน้าอื่น');return}
  songs[k]={title,set:n};store();list();$('title').value='';$('songSet').value='';
 };
 $('save').onclick=()=>{
- if(!P.every(p=>p.ok)){$('save').textContent='ยังอ่านค่าจาก FA ไม่ครบ';return}
+ if(!P.every(p=>p.ok)){$('save').textContent=T('ยังอ่านค่าจาก FA ไม่ครบ');return}
  songs[at].set=+$('setNo').value;
  songs[at].layers=P.map(({msb,lsb,pc,level,pan,mute,kbd})=>({msb,lsb,pc,level,pan,mute,kbd}));
- store();list();$('save').textContent='บันทึกแล้ว';
+ store();list();$('save').textContent=T('บันทึกแล้ว');
 };
 $('back').onclick=()=>show(false);
 const skip=d=>{for(let k=at+d;k>=0&&k<1024;k+=d)if(songs[k])return open(k)};
-$('ps').onclick=()=>skip(-1);$('ns').onclick=()=>skip(1);
-list();
+$('ps').onclick=$('hp').onclick=()=>skip(-1);$('ns').onclick=$('hn').onclick=()=>skip(1);
+$('gear').onclick=()=>{$('prefs').hidden=!$('prefs').hidden};
+function apply(){
+ document.documentElement.style.setProperty('--fs',cfg.fs);
+ document.body.classList.toggle('bold',cfg.bold);
+ document.documentElement.lang=cfg.en?'en':'th';
+ ['up','down','del','add','go','clear','ps','ns','save','sync','send','fav','close','bd','nocolor','hp','hn'].forEach(id=>{const e=$(id);e.dataset.th??=e.textContent;e.textContent=T(e.dataset.th)});
+ ['title','find'].forEach(id=>{const e=$(id);e.dataset.th??=e.placeholder;e.placeholder=T(e.dataset.th)});
+ $('edit').textContent=T(editing?'เสร็จ':'แก้ไข');$('lang').textContent=cfg.en?'ไทย':'English';$('bd').className=cfg.bold?'sel-l':'';
+ status(...st);listFavs();P.forEach((p,i)=>draw(i));list();
+ try{localStorage.fa07cfg=JSON.stringify(cfg)}catch(e){}
+}
+const size=d=>{cfg.fs=Math.min(Math.max(Math.round((cfg.fs+d)*10)/10,.8),1.6);apply()};
+$('fm').onclick=()=>size(-.1);$('fp').onclick=()=>size(.1);
+$('bd').onclick=()=>{cfg.bold=!cfg.bold;apply()};
+$('lang').onclick=()=>{cfg.en=!cfg.en;apply()};
+apply();
 function ports(m){
  const pick=list=>{const a=[...list.values()];return a.find(x=>/FA-0/i.test(x.name))||a[0]};
  out=pick(m.outputs);const inp=pick(m.inputs);
  if(inp)inp.onmidimessage=receive;
- status(out?'ต่อกับ '+out.name:'ไม่พบ FA-07 ตรวจสาย USB');
+ status(out?'ต่อกับ ':'ไม่พบ FA-07 ตรวจสาย USB',out?out.name:'');
  if(out)sync();
 }
 if(navigator.requestMIDIAccess)
