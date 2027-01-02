@@ -116,6 +116,64 @@ body{position:fixed;top:0;left:0;right:0;height:100%}
 #home>.bar #pl,#home>.bar #pr{background:linear-gradient(#3d8bff,#1f5fd0);color:#fff;font-weight:700}
 #page{flex:1;text-align:center}
 #home>.bar:last-child button{flex:0 0 38%;height:54px;font-size:18px}
+/* มือถือแนวตั้ง: ช่องเพลง 2 x 8, Layer 4 x 2 */
+@media (max-width:600px){
+body{padding:6px;gap:5px}
+#home{gap:5px!important}
+#home>header{flex-wrap:nowrap;padding:5px;gap:5px}
+#home .lcd{min-width:0;padding:3px 8px}
+#st2{max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px}
+#home>header button{flex:none;padding:8px 10px}
+#home>.row{margin:0;gap:4px}
+#home:not(.editing) #title,#home:not(.editing) #songSet,#home:not(.editing) #add{display:none}
+#home.editing #title{flex:1 1 100%;height:52px}
+#home .row button,#home .row select,#home .row input{padding:7px 8px;font-size:14px}
+#find{min-width:0}
+#colors button{min-width:32px!important;height:34px!important}
+#home>#list{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:5px}
+#home.editing>#list{grid-template-rows:none;grid-auto-rows:62px;overflow-y:auto;align-content:start}
+#home>#list.flat{grid-template-rows:none;grid-auto-rows:66px}
+#home>#list button{padding:2px 6px;gap:0;border-width:2px;border-top-width:4px}
+#list button .num{font-size:13px}#list button .tag{font-size:10px}#list button .tag i{padding:0 5px}#list button .tag i.trp{font-size:11px;padding:0 5px}
+#home>#list .ttl{font-size:calc(15px*var(--fs))}
+#home>.bar:last-child{padding:5px;gap:4px}
+#home>.bar:last-child button{flex:0 0 35%;height:46px;font-size:15px}
+.play button,.play input{padding:6px 8px;font-size:13px}
+header.play{gap:4px}.row.play{gap:4px;margin:0}
+.play h1,#song{font-size:14px!important}#st{font-size:12px}#tv{font-size:22px;min-width:30px}
+main{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:calc(50% - 2px);padding:3px}
+.s{gap:3px;padding:2px}.s .name{min-height:0;padding:3px;gap:1px;border-top-width:4px;font-size:11px}.name small{display:none}
+.sm{flex-direction:row;gap:3px}.sm>.round{height:34px;flex:1 1 0;width:0;font-size:16px;border-radius:8px}
+.fader{min-height:60px}.cap{width:32px;height:34px;margin-left:-16px;bottom:calc((100% - 34px)*var(--v))}
+.track{top:10px;bottom:10px}.meter,.scale{top:10px;bottom:10px}.meter{left:calc(50% - 30px);width:10px}.scale{left:calc(50% + 20px);width:6px}
+output{font-size:12px!important;line-height:1}.pan{height:16px}
+.s>.kbd{height:38px;font-size:14px;border-radius:8px}
+}
+/* มือถือแนวนอน: ย่อส่วนหัว เหลือที่ให้ช่องเพลงและ Fader */
+@media (max-height:500px){
+body{padding:4px;gap:3px}
+#home{gap:3px!important}
+#home>header{flex-wrap:nowrap;padding:2px 5px}
+#home .lcd{padding:1px 8px;display:flex;gap:10px;align-items:center;min-width:0}#home .lcd h1{font-size:13px}
+#home>header button{padding:4px 12px}#st2{padding:4px 8px}
+#home>.row{margin:0;gap:4px}
+#home:not(.editing) #title,#home:not(.editing) #songSet,#home:not(.editing) #add{display:none}
+#home .row button,#home .row select,#home .row input,#home textarea{padding:3px 8px;font-size:13px;height:32px;min-height:0}
+#colors button{height:28px!important;min-width:34px!important}
+#home>#list{gap:4px}
+#home.editing>#list{grid-template-rows:none;grid-auto-rows:54px;overflow-y:auto;align-content:start}
+#home>#list button{padding:1px 6px;gap:0;border-width:2px;border-top-width:3px}
+#list button .num{font-size:12px}#list button .tag{font-size:10px}#list button .tag i{padding:0 4px}#list button .tag i.trp{font-size:10px;padding:0 4px}
+#home>#list .ttl{font-size:calc(13px*var(--fs))}
+#home>.bar:last-child{padding:2px 5px}#home>.bar:last-child button{height:32px;font-size:14px}
+.play button,.play input{padding:3px 7px;font-size:12px}.row.play{margin:0}.play h1,#song{font-size:12px!important}#tv{font-size:18px}#st{font-size:11px}
+main{padding:2px;gap:2px}.s{gap:2px;padding:2px}.s .name{min-height:0;padding:1px;gap:0;border-top-width:3px;font-size:10px}.name small{display:none}
+.sm>.round{height:28px;font-size:13px;border-radius:7px}
+.fader{min-height:40px}.cap{height:24px;width:30px;margin-left:-15px;bottom:calc((100% - 24px)*var(--v))}
+.track,.meter,.scale{top:5px;bottom:5px}
+output{font-size:11px!important}.pan{height:12px}
+.s>.kbd{height:28px;font-size:12px;border-radius:7px}
+}
 </style></head><body>
 <section id="home" style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto">
 <header class="bar"><span id="st2"></span><div class="lcd"><h1>SET LIST</h1><div id="active">—</div></div><button id="gear" aria-label="Settings">⚙</button><button id="edit">แก้ไข</button></header>
@@ -308,7 +366,7 @@ function list(){
  if(flat)$('page').textContent=`${onlyFav?'★ ':''}${T('พบ')} ${keys.length} ${T('เพลง')}`;
  $('list').replaceChildren(...keys.map(k=>{
   const g=songs[k];
-  if(!g)return btn('+',()=>{if(editing){sel=k;pasteArm=-1;list()}else $('title').focus()},editing&&sel===k?'empty sel':'empty');
+  if(!g)return btn('+',()=>{if(editing){sel=k;pasteArm=-1;list()}else{if(!$('title').offsetParent)$('edit').click();$('title').focus()}},editing&&sel===k?'empty sel':'empty');
   const b=btn('',()=>{if(editing){sel=k;pasteArm=-1;$('paste').textContent=T('วาง');$('title').value=g.title;$('songSet').value=g.set;list()}else if(k===at){show(true)}else open(k)},editing?(sel===k?'sel':''):(k===at?'on':''));
   const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
   const tag=el('span','tag','');
@@ -397,7 +455,7 @@ $('paste').onclick=()=>{
 $('find').oninput=$('go').onclick=()=>{query=$('find').value.trim().toLowerCase();list()};
 $('clear').onclick=()=>{$('find').value=query='';list()};
 function move(d){const j=sel+d;if(sel<0||j<0||j>1023)return;[songs[sel],songs[j]]=[songs[j]||null,songs[sel]||null];sel=j;at=-1;page=j>>4;store();list()}
-$('edit').onclick=()=>{editing=!editing;sel=-1;$('tools').hidden=$('colors').hidden=!editing;$('edit').textContent=T(editing?'เสร็จ':'แก้ไข');list()};
+$('edit').onclick=()=>{editing=!editing;sel=-1;$('home').classList.toggle('editing',editing);$('tools').hidden=$('colors').hidden=!editing;$('edit').textContent=T(editing?'เสร็จ':'แก้ไข');list()};
 $('up').onclick=()=>move(-1);$('down').onclick=()=>move(1);
 let armed=false;
 $('del').onclick=()=>{if(sel<0)return;if(!armed){armed=true;$('del').textContent=T('กดอีกครั้งเพื่อลบ');return}armed=false;songs[sel]=null;sel=-1;at=-1;$('del').textContent=T('ลบเพลงที่เลือก');store();list()};
